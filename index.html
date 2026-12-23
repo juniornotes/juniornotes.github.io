@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>JUNIOR NOTES — Calculateur de moyenne & objectif d'examen</title>
+  <meta name="description" content="JUNIOR NOTES est une application gratuite, rapide et sans publicité pour calculer sa moyenne avec coefficients et virgules, et savoir quelle note viser au prochain examen." />
+  <meta name="keywords" content="JUNIOR NOTES, calculateur de moyenne, moyenne coefficients, note objectif examen, application étudiant gratuite, SAVY Kokou Emmanuel Junior" />
+  <meta name="author" content="SAVY Kokou Emmanuel Junior" />
+  <meta name="theme-color" content="#4f46e5" />
+  <link rel="canonical" href="https://juniornotes.github.io/" />
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- Open Graph / Partage WhatsApp & réseaux -->
+  <meta property="og:title" content="JUNIOR NOTES — Calculateur de moyenne & objectif" />
+  <meta property="og:description" content="Calcule ta moyenne avec virgules et coefficients, et découvre la note exacte qu'il te faut au prochain examen." />
+  <meta property="og:url" content="https://juniornotes.github.io/" />
+  <meta property="og:type" content="website" />
+
+  <!-- SEO structuré Google (Schema.org) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "JUNIOR NOTES",
+    "url": "https://juniornotes.github.io/",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "All",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "XOF"
+    },
+    "author": {
+      "@type": "Person",
+      "name": "SAVY Kokou Emmanuel Junior",
+      "email": "schoolconnect852005@gmail.com"
+    }
+  }
+  </script>
+
+  <!-- Statistiques anonymes GoatCounter -->
+  <script data-goatcounter="https://juniornotes.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-dark: #4338ca;
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --success-bg: #ecfdf5;
+      --success-text: #065f46;
+      --warn-bg: #fffbeb;
+      --warn-text: #92400e;
+      --danger-bg: #fef2f2;
+      --danger-text: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 90px;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: 0.4px;
+      color: var(--text);
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+    }
+
+    .btn-about {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(17, 24, 39, 0.04);
+    }
+
+    .summary-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .avg-value {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+
+    .avg-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .target-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.96rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fafafa;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .result-banner {
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      background: #eef2ff;
+      color: #3730a3;
+      line-height: 1.35;
+    }
+
+    .result-banner.success {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .result-banner.warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    .result-banner.danger {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0 0 12px 0;
+    }
+
+    .subject-row {
+      display: grid;
+      grid-template-columns: 1.5fr 0.8fr 0.7fr auto;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .btn-del {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      width: 34px;
+      height: 38px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .btn-primary:active {
+      background: var(--primary-dark);
+    }
+
+    .actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 11px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .install-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .btn-install {
+      max-width: 448px;
+      width: 100%;
+      background: #111827;
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    /* Modale À propos (style BAC & BEPC / ASSISTANT JUNIOR) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 400px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-header {
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #fff;
+      text-align: center;
+      padding: 22px 16px 18px;
+    }
+
+    .modal-header h2 {
+      margin: 8px 0 4px;
+      font-size: 1.35rem;
+      letter-spacing: 0.5px;
+    }
+
+    .modal-header p {
+      margin: 0;
+      font-size: 0.88rem;
+      opacity: 0.92;
+    }
+
+    .modal-body {
+      padding: 16px;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      color: #374151;
+    }
+
+    .creator-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      margin: 12px 0;
+    }
+
+    .creator-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #4f46e5;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .creator-name {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #111827;
+      margin: 4px 0 2px;
+    }
+
+    .creator-role {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #4b5563;
+      margin-bottom: 6px;
+    }
+
+    .creator-bio {
+      font-size: 0.84rem;
+      font-style: italic;
+      color: #374151;
+      margin-bottom: 10px;
+    }
+
+    .badge-orig {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .privacy-box {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      margin-bottom: 12px;
+    }
+
+    .info-link {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      text-decoration: none;
+      color: #111827;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .info-link span.val {
+      color: #2563eb;
+      font-weight: 700;
+    }
+
+    .modal-footer-text {
+      text-align: center;
+      font-size: 0.75rem;
+      color: #6b7280;
+      margin: 12px 0 14px;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">🎓</div>
+        <span>JUNIOR NOTES</span>
+      </div>
+      <button class="btn-about" id="openAbout">À propos</button>
+    </header>
+
+    <div class="card">
+      <div class="summary-top">
+        <div>
+          <div class="avg-value" id="currentAvg">-- / 20</div>
+          <div class="avg-label" id="totalCoefLabel">Total coeff. : 0</div>
+        </div>
+      </div>
+
+      <div class="target-box">
+        <div class="field">
+          <label for="targetAvg">Objectif visé (/ 20)</label>
+          <input type="text" inputmode="decimal" id="targetAvg" value="14,0" placeholder="ex: 14,5" />
+        </div>
+        <div class="field">
+          <label for="nextCoef">Coeff. prochain examen</label>
+          <input type="text" inputmode="decimal" id="nextCoef" value="2" placeholder="ex: 1,5" />
+        </div>
+      </div>
+
+      <div class="result-banner" id="requiredNoteBox">
+        Ajoute tes matières pour calculer la note à viser.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">Mes Matières (Note & Coeff.)</h2>
+      <div id="subjectsList"></div>
+      <button class="btn-primary" id="addSubject">+ Ajouter une matière</button>
+      <div class="actions-row">
+        <button class="btn-secondary" id="copySummary">📋 Copier le résumé</button>
+        <button class="btn-secondary" id="shareSummary">🔗 Partager</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="install-bar" id="installBar">
+    <button class="btn-install" id="installBtn">📲 Installer JUNIOR NOTES</button>
+  </div>
+
+  <div class="toast" id="toast">Copié !</div>
+
+  <!-- Modale À propos -->
+  <div class="modal-backdrop" id="aboutModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div style="font-size: 2.2rem;">🎓</div>
+        <h2>JUNIOR NOTES</h2>
+        <p>Calculateur de moyenne & objectif d'examen</p>
+      </div>
+      <div class="modal-body">
+        <p style="margin-top: 0;">
+          <strong>JUNIOR NOTES</strong> est une application éducative gratuite qui permet aux élèves et étudiants de calculer leur moyenne avec coefficients et virgules, et de connaître la note exacte à viser au prochain examen — même sans internet.
+        </p>
+
+        <div class="creator-card">
+          <div class="creator-label">Créateur de l'application</div>
+          <div class="creator-name">SAVY Kokou Emmanuel Junior</div>
+          <div class="creator-role">Développeur & créateur d'applications éducatives</div>
+          <div class="creator-bio">
+            Créateur d'applications éducatives et passionné de la langue anglaise, je mets la technologie au service de la réussite scolaire.
+          </div>
+          <div class="badge-orig">✅ Application originale</div>
+        </div>
+
+        <div class="privacy-box">
+          🔒 <strong>Confidentialité :</strong> aucune inscription ; vos notes enregistrées restent sur votre appareil. Seules des statistiques anonymes de visite sont mesurées via GoatCounter.
+        </div>
+
+        <a class="info-link" href="https://juniornotes.github.io/" target="_blank" rel="noopener">
+          <span>🌐 Site officiel</span>
+          <span class="val">juniornotes.github.io</span>
+        </a>
+        <a class="info-link" href="https://wa.me/2290197262464" target="_blank" rel="noopener">
+          <span>💬 WhatsApp</span>
+          <span class="val">+229 01 97 26 24 64</span>
+        </a>
+        <a class="info-link" href="mailto:schoolconnect852005@gmail.com">
+          <span>✉️ Email</span>
+          <span class="val">schoolconnect852005@gmail.com</span>
+        </a>
+
+        <div class="modal-footer-text">
+          JUNIOR NOTES • Version 1.0 • 100% gratuite<br />
+          © 2026 SAVY Kokou Emmanuel Junior • Application gratuite sans publicité
+        </div>
+
+        <button class="btn-primary" id="closeAbout">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'junior_notes_data_v1';
+
+    let state = {
+      targetAvg: '14,0',
+      nextCoef: '2',
+      subjects: [
+        { name: 'Mathématiques', note: '11,5', coef: '4' },
+        { name: 'Physique-Chimie', note: '14,0', coef: '3' },
+        { name: 'Anglais', note: '12,0', coef: '2' }
+      ]
+    };
+
+    function parseNum(val) {
+      if (val === null || val === undefined) return NaN;
+      const cleaned = String(val).trim().replace(',', '.');
+      if (cleaned === '') return NaN;
+      return Number(cleaned);
+    }
+
+    function fmt(num) {
+      return num.toFixed(2).replace('.', ',');
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) state = JSON.parse(saved);
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function calculate() {
+      let sum = 0;
+      let totalCoef = 0;
+
+      state.subjects.forEach((s) => {
+        const n = parseNum(s.note);
+        const c = parseNum(s.coef);
+        if (!isNaN(n) && !isNaN(c) && c > 0) {
+          sum += n * c;
+          totalCoef += c;
+        }
+      });
+
+      const currentAvgEl = document.getElementById('currentAvg');
+      const totalCoefEl = document.getElementById('totalCoefLabel');
+      const reqBox = document.getElementById('requiredNoteBox');
+
+      totalCoefEl.textContent = `Total coeff. : ${totalCoef.toString().replace('.', ',')}`;
+
+      if (totalCoef === 0) {
+        currentAvgEl.textContent = '-- / 20';
+        reqBox.className = 'result-banner';
+        reqBox.textContent = 'Saisis au moins une matière avec une note et un coefficient.';
+        return;
+      }
+
+      const avg = sum / totalCoef;
+      currentAvgEl.textContent = `${fmt(avg)} / 20`;
+
+      const target = parseNum(state.targetAvg);
+      const nextC = parseNum(state.nextCoef);
+
+      if (isNaN(target) || isNaN(nextC) || nextC <= 0) {
+        reqBox.className = 'result-banner';
+        reqBox.textContent = 'Indique un objectif (/20) et le coefficient du prochain examen.';
+        return;
+      }
+
+      const required = (target * (totalCoef + nextC) - sum) / nextC;
+
+      if (required <= 0) {
+        reqBox.className = 'result-banner success';
+        reqBox.textContent = `Bravo ! Ton objectif de ${fmt(target)}/20 est déjà dépassé même avec 0/20 au prochain examen.`;
+      } else if (required <= 20) {
+        reqBox.className = 'result-banner warn';
+        reqBox.textContent = `Note requise au prochain examen (coeff. ${String(nextC).replace('.', ',')}) : ${fmt(required)} / 20 pour atteindre ${fmt(target)} / 20.`;
+      } else {
+        reqBox.className = 'result-banner danger';
+        reqBox.textContent = `Il faudrait ${fmt(required)} / 20 (au-dessus de 20). Baisse légèrement l'objectif ou ajoute d'autres matières.`;
+      }
+    }
+
+    function renderSubjects() {
+      const list = document.getElementById('subjectsList');
+      list.innerHTML = '';
+
+      state.subjects.forEach((subj, idx) => {
+        const row = document.createElement('div');
+        row.className = 'subject-row';
+
+        const nameIn = document.createElement('input');
+        nameIn.type = 'text';
+        nameIn.placeholder = 'Matière';
+        nameIn.value = subj.name;
+        nameIn.addEventListener('input', (e) => {
+          state.subjects[idx].name = e.target.value;
+          saveState();
+        });
+
+        const noteIn = document.createElement('input');
+        noteIn.type = 'text';
+        noteIn.inputMode = 'decimal';
+        noteIn.placeholder = 'Note';
+        noteIn.value = subj.note;
+        noteIn.addEventListener('input', (e) => {
+          state.subjects[idx].note = e.target.value;
+          saveState();
+          calculate();
+        });
+
+        const coefIn = document.createElement('input');
+        coefIn.type = 'text';
+        coefIn.inputMode = 'decimal';
+        coefIn.placeholder = 'Coeff.';
+        coefIn.value = subj.coef;
+        coefIn.addEventListener('input', (e) => {
+          state.subjects[idx].coef = e.target.value;
+          saveState();
+          calculate();
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'btn-del';
+        delBtn.textContent = '×';
+        delBtn.addEventListener('click', () => {
+          state.subjects.splice(idx, 1);
+          saveState();
+          renderSubjects();
+          calculate();
+        });
+
+        row.appendChild(nameIn);
+        row.appendChild(noteIn);
+        row.appendChild(coefIn);
+        row.appendChild(delBtn);
+        list.appendChild(row);
+      });
+    }
+
+    function buildSummaryText() {
+      let text = `📊 *JUNIOR NOTES — Simulation de moyenne*\n\n`;
+      state.subjects.forEach((s) => {
+        if (s.note !== '' && s.coef !== '') {
+          text += `• ${s.name || 'Matière'} : ${s.note}/20 (coeff. ${s.coef})\n`;
+        }
+      });
+      text += `\nMoyenne actuelle : *${document.getElementById('currentAvg').textContent}*\n`;
+      text += `${document.getElementById('requiredNoteBox').textContent}\n`;
+      text += `\nCalculé sur : https://juniornotes.github.io/`;
+      return text;
+    }
+
+    // Initialisation
+    loadState();
+    const targetInput = document.getElementById('targetAvg');
+    const nextCoefInput = document.getElementById('nextCoef');
+    targetInput.value = state.targetAvg;
+    nextCoefInput.value = state.nextCoef;
+
+    targetInput.addEventListener('input', (e) => {
+      state.targetAvg = e.target.value;
+      saveState();
+      calculate();
+    });
+
+    nextCoefInput.addEventListener('input', (e) => {
+      state.nextCoef = e.target.value;
+      saveState();
+      calculate();
+    });
+
+    document.getElementById('addSubject').addEventListener('click', () => {
+      state.subjects.push({ name: '', note: '', coef: '1' });
+      saveState();
+      renderSubjects();
+      calculate();
+    });
+
+    document.getElementById('copySummary').addEventListener('click', async () => {
+      const text = buildSummaryText();
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Résumé copié !');
+      } catch (e) {
+        showToast('Impossible de copier automatiquement.');
+      }
+    });
+
+    document.getElementById('shareSummary').addEventListener('click', async () => {
+      const text = buildSummaryText();
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'JUNIOR NOTES', text });
+        } catch (e) {}
+      } else {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('Résumé copié pour partage !');
+        } catch (e) {}
+      }
+    });
+
+    // Modale À propos
+    const modal = document.getElementById('aboutModal');
+    document.getElementById('openAbout').addEventListener('click', () => modal.classList.add('open'));
+    document.getElementById('closeAbout').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.remove('open');
+    });
+
+    // Installation PWA
+    let deferredPrompt = null;
+    const installBtn = document.getElementById('installBtn');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    installBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+      } else {
+        alert("Pour installer JUNIOR NOTES sur ton téléphone :\n• Android / Chrome : appuie sur le menu (⋮) puis « Ajouter à l'écran d'accueil ».\n• iPhone / Safari : appuie sur Partager puis « Sur l'écran d'accueil ».");
+      }
+    });
+
+    // Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+
+    renderSubjects();
+    calculate();
+  </script>
+</body>
+</html>
